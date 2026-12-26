@@ -471,7 +471,7 @@
     const isLocalFrontend = ['localhost', '127.0.0.1'].includes(window.location.hostname);
     const API_BASE = (configuredApiBase || (isLocalFrontend
       ? 'http://localhost:8000/api/v1'
-      : `${window.location.origin}/api/v1`)).replace(/\/+$/, '');
+      : '')).replace(/\/+$/, '');
     const API_ORIGIN = API_BASE.replace(/\/api\/v1$/, '');
     const apiStatus = document.getElementById('apiStatus');
     const form = document.getElementById('generatorForm');
@@ -506,6 +506,14 @@
     let accountMode = 'register';
 
     async function checkAgentStatus() {
+      if (!API_BASE) {
+        apiStatus.textContent = 'Backend not configured';
+        apiStatus.style.background = '#fff1db';
+        apiStatus.style.color = '#8a5a1d';
+        apiStatus.style.borderColor = '#f0d8ab';
+        return;
+      }
+
       try {
         const response = await fetch(`${API_ORIGIN}/health`, { method: 'GET' });
         if (response.ok) {
@@ -529,6 +537,10 @@
     }
 
     async function apiRequest(path, options = {}) {
+      if (!API_BASE) {
+        throw new Error('The backend is not configured. Set INKTWIN_API_BASE in config.js to the deployed API URL.');
+      }
+
       const headers = new Headers(options.headers || {});
       if (authToken) headers.set('Authorization', `Bearer ${authToken}`);
       if (options.body && !(options.body instanceof FormData)) headers.set('Content-Type', 'application/json');
